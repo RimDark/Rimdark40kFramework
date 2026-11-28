@@ -213,7 +213,7 @@ public class CompMultiColor : CompGraphicParent
         drawColorThree = preset.tertiaryColour ?? preset.secondaryColour;
     }
 
-    public void SetDefaultColors()
+    public virtual void SetDefaultColors()
     {
         drawColorOne = Props.defaultPrimaryColor ?? parent.DrawColor;
         drawColorTwo = Props.defaultSecondaryColor ?? parent.DrawColorTwo;
@@ -343,4 +343,4 @@ public class CompMultiColor : CompGraphicParent
             Notify_GraphicChanged();
         }
     }
-}
+}
