@@ -21,6 +21,7 @@ public class Core40kMod : CoreMod
         SaveOurShip2Compat.Apply(harmony);
         FemaleApparelVariantsCompat.Apply(harmony);
         DualWieldCompat.Apply(harmony);
+        VehicleFrameworkCompat.Apply(harmony);
     }
     
     private readonly ModSettingTab_CoreMain coreMainSettings = new();

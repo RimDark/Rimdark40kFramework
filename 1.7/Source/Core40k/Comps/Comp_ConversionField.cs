@@ -142,7 +142,7 @@ public class Comp_ConversionField : CompShield
                 return 1f;
             }
 
-            var cache = pawn.GetCachePrePatched();
+            var cache = PawnDataCache.GetCacheUltraSpeed(pawn);
             if (cache == null)
             {
                 return 1f;
