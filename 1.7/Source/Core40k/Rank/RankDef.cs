@@ -308,6 +308,12 @@ public class RankDef : Def
         }
         RequirementUtility.AddListed(list, requirements);
 
+        //Slaves only get the ranks meant for them.
+        if (!list.Any(requirement => requirement is PawnRequirement_SlaveOfColony))
+        {
+            list.Add(new PawnRequirement_NotSlaveOfColony());
+        }
+
         return list;
     }
 

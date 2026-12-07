@@ -119,6 +119,28 @@ public class PawnRequirement_SlaveOfColony : PawnRequirement
 }
 
 /// <summary>
+/// The pawn must not be a slave of the colony. Only shows in the report when unmet.
+/// </summary>
+public class PawnRequirement_NotSlaveOfColony : PawnRequirement
+{
+    public override bool Describe(RequirementContext context, RequirementReport report)
+    {
+        var met = IsMet(context);
+        if (!met)
+        {
+            report.Header("BEWH.Framework.RankSystem.RequirementsStatus".Translate());
+            report.Line("BEWH.Framework.RankSystem.MustNotBeSlaveOfColony".Translate(), false);
+        }
+        return met;
+    }
+
+    public override bool IsMet(RequirementContext context)
+    {
+        return context.pawn != null && !context.pawn.IsSlaveOfColony;
+    }
+}
+
+/// <summary>
 /// Ranks the pawn must not hold.
 /// </summary>
 public class PawnRequirement_IncompatibleRanks : PawnRequirement

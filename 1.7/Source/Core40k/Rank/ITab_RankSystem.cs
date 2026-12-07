@@ -79,7 +79,7 @@ public class ITab_RankSystem : ITab
     private bool ComputeVisible(Pawn p)
     {
         var defaultRes = ModSettings?.alwaysShowRankTab ?? false;
-        if (!p.HasComp<CompRankInfo>() || p.Faction == null || !p.Faction.IsPlayer || p.IsSlaveOfColony || p.IsPrisonerOfColony || availableCategories.NullOrEmpty())
+        if (!p.HasComp<CompRankInfo>() || p.Faction == null || !p.Faction.IsPlayer || p.IsPrisonerOfColony || availableCategories.NullOrEmpty())
         {
             return defaultRes;
         }

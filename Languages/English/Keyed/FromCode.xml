@@ -264,6 +264,7 @@
 
   <BEWH.Framework.RankSystem.RequirementsStatus>Status</BEWH.Framework.RankSystem.RequirementsStatus>
   <BEWH.Framework.RankSystem.MustBeSlaveOfColony>Slave of the colony</BEWH.Framework.RankSystem.MustBeSlaveOfColony>
+  <BEWH.Framework.RankSystem.MustNotBeSlaveOfColony>Not a slave of the colony</BEWH.Framework.RankSystem.MustNotBeSlaveOfColony>
 
   <BEWH.Framework.RankSystem.UnlockRankConfirm>Are you sure you want {0} to unlock the rank {1}?</BEWH.Framework.RankSystem.UnlockRankConfirm>
 
