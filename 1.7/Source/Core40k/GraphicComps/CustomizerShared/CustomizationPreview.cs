@@ -22,7 +22,7 @@ public static class CustomizationPreview
 
     public static bool CanPreview(ThingDef def)
     {
-        return def is { IsApparel: true }
+        return def != null && (def.IsApparel || def.IsWeapon && def.equipmentType == EquipmentType.Primary)
                && Current.ProgramState == ProgramState.Playing
                && CustomizationTabResolver.HasAnyTab(def);
     }
@@ -38,6 +38,7 @@ public static class CustomizationPreview
         {
             //Closing the previous preview discards its pawn.
             Find.WindowStack.TryRemove(typeof(Dialog_CustomizeApparel), false);
+            Find.WindowStack.TryRemove(typeof(Dialog_CustomizeWeapon), false);
             Discard();
         }
 
@@ -71,19 +72,35 @@ public static class CustomizationPreview
             stuff = GenStuff.DefaultStuffFor(def);
         }
 
-        var apparel = (Apparel)ThingMaker.MakeThing(def, stuff);
-        pawn.apparel.Wear(apparel, false);
-
         standIn = pawn;
         standInGame = Current.Game;
-        if (!pawn.apparel.WornApparel.Contains(apparel))
+
+        var thing = ThingMaker.MakeThing(def, stuff);
+        if (thing is Apparel apparel)
         {
-            apparel.Destroy();
-            Discard();
-            return;
+            pawn.apparel.Wear(apparel, false);
+            if (pawn.apparel.WornApparel.Contains(apparel))
+            {
+                Find.WindowStack.Add(new Dialog_CustomizeApparel(pawn, true));
+                return;
+            }
+        }
+        else if (thing is ThingWithComps weapon && pawn.equipment != null)
+        {
+            pawn.equipment.DestroyAllEquipment();
+            pawn.equipment.AddEquipment(weapon);
+            if (pawn.equipment.Primary == weapon)
+            {
+                Find.WindowStack.Add(new Dialog_CustomizeWeapon(pawn, true));
+                return;
+            }
         }
 
-        Find.WindowStack.Add(new Dialog_CustomizeApparel(pawn, true));
+        if (!thing.Destroyed)
+        {
+            thing.Destroy();
+        }
+        Discard();
     }
 
     //Bald, beardless, no tattoos or scars, so only the item itself draws attention.
@@ -115,6 +132,7 @@ public static class CustomizationPreview
         }
 
         pawn.apparel?.DestroyAll();
+        pawn.equipment?.DestroyAllEquipment();
         Find.WorldPawns.PassToWorld(pawn, PawnDiscardDecideMode.Discard);
     }
 

@@ -15,6 +15,9 @@ public class Dialog_CustomizeWeapon : Window, ICustomizationDialog
 
     private Pawn pawn;
 
+    //Preview of a weapon on a stand-in pawn: nothing is applied, so there is no Accept.
+    private readonly bool preview;
+
     private ThingWithComps weapon => pawn?.equipment?.Primary;
 
     private Vector2 apparelColorScrollPosition;
@@ -30,15 +33,18 @@ public class Dialog_CustomizeWeapon : Window, ICustomizationDialog
     private CustomizationTabDef curTab;
 
     private string cachedTitle;
-    private string Title => cachedTitle ??= "StylePawn".Translate().CapitalizeFirst() + ": " + weapon.def.LabelCap;
+    private string Title => cachedTitle ??= preview
+        ? "BEWH.Framework.Customization.PreviewTitle".Translate(weapon.LabelCap)
+        : "StylePawn".Translate().CapitalizeFirst() + ": " + weapon.def.LabelCap;
     
     public Dialog_CustomizeWeapon()
     {
     }
 
-    public Dialog_CustomizeWeapon(Pawn pawn)
+    public Dialog_CustomizeWeapon(Pawn pawn, bool preview = false)
     {
         this.pawn = pawn;
+        this.preview = preview;
 
         if (weapon == null)
         {
@@ -66,7 +72,10 @@ public class Dialog_CustomizeWeapon : Window, ICustomizationDialog
         }
 
         curTab = tabRecords.Keys.FirstOrFallback();
-        Find.TickManager.Pause();
+        if (!preview)
+        {
+            Find.TickManager.Pause();
+        }
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -189,6 +198,20 @@ public class Dialog_CustomizeWeapon : Window, ICustomizationDialog
 
     private void DrawBottomButtons(Rect inRect)
     {
+        if (preview)
+        {
+            if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "Reset".Translate()))
+            {
+                Reset();
+                SoundDefOf.Tick_Low.PlayOneShotOnCamera();
+            }
+            if (Widgets.ButtonText(new Rect(inRect.xMax - ButSize.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "CloseButton".Translate()))
+            {
+                Close();
+            }
+            return;
+        }
+
         if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "Cancel".Translate()))
         {
             Close();
@@ -206,6 +229,17 @@ public class Dialog_CustomizeWeapon : Window, ICustomizationDialog
 
     public override void Close(bool doCloseSound = true)
     {
+        if (preview)
+        {
+            Closed = true;
+            base.Close(doCloseSound);
+            if (CustomizationPreview.IsStandIn(pawn))
+            {
+                CustomizationPreview.Discard();
+            }
+            return;
+        }
+
         if (closeOnCancel || closeOnClickedOutside)
         {
             Reset();
