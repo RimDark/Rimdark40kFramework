@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Collections.Generic;
+using HarmonyLib;
 using Verse;
 
 namespace Core40k;
@@ -50,6 +51,11 @@ public class Core40kMod : CoreMod
 
         currentSettingTab = coreMainSettings;
         base.InitializeTabs();
+    }
+
+    protected override List<ModContentPack> PatchTogglePacks()
+    {
+        return [Content, ..PatchToggleUtility.PacksWithoutOwnWindow()];
     }
 
     public override string SettingsCategory()

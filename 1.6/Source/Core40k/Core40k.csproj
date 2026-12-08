@@ -359,6 +359,13 @@
     <Compile Include="ModSettings\ModSettingTab_CoreCustomization.cs" />
     <Compile Include="ModSettings\ModSettingTab_CoreDebug.cs" />
     <Compile Include="ModSettings\ModSettingTab_CoreMain.cs" />
+    <Compile Include="ModSettings\PatchToggles\HarmonyPatch_RegisterPatchToggles.cs" />
+    <Compile Include="ModSettings\PatchToggles\ModSettingTab_PatchToggles.cs" />
+    <Compile Include="ModSettings\PatchToggles\PatchOperationToggle.cs" />
+    <Compile Include="ModSettings\PatchToggles\PatchOperationToggleBase.cs" />
+    <Compile Include="ModSettings\PatchToggles\PatchOperationToggleChoice.cs" />
+    <Compile Include="ModSettings\PatchToggles\PatchToggleCategoryDef.cs" />
+    <Compile Include="ModSettings\PatchToggles\PatchToggleUtility.cs" />
     <Compile Include="BodyTypeUtils.cs" />
     <Compile Include="MultiColorUtils.cs" />
     <Compile Include="PawnRenderNodes\PawnRenderNodeWorker_HeadCovered.cs" />

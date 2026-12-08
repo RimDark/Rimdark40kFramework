@@ -1,4 +1,5 @@
-﻿using HarmonyLib;
+﻿using System.Collections.Generic;
+using HarmonyLib;
 using Verse;
 
 namespace Core40k;
@@ -16,7 +17,7 @@ public class Core40kMod : CoreMod
         harmony = new Harmony("Core40k.Mod");
         CurrentVersion = content.ModMetaData.ModVersion;
         
-        harmony.PatchAll();
+        harmony.PatchAll(typeof(Core40kMod).Assembly);
         
         SaveOurShip2Compat.Apply(harmony);
         FemaleApparelVariantsCompat.Apply(harmony);
@@ -51,6 +52,11 @@ public class Core40kMod : CoreMod
 
         currentSettingTab = coreMainSettings;
         base.InitializeTabs();
+    }
+
+    protected override List<ModContentPack> PatchTogglePacks()
+    {
+        return [Content, ..PatchToggleUtility.PacksWithoutOwnWindow()];
     }
 
     public override string SettingsCategory()

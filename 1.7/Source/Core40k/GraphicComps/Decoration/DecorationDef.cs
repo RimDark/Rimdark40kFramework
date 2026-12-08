@@ -281,6 +281,11 @@ public class DecorationDef : Def
     /// </summary>
     public virtual bool MeetsPawnRequirements(Pawn pawn)
     {
+        if (CustomizationPreview.IsStandIn(pawn))
+        {
+            return true;
+        }
+
         return RequirementUtility.AllMet(AllRequirements, new RequirementContext(pawn), pawnOnly: true);
     }
 
@@ -289,6 +294,11 @@ public class DecorationDef : Def
     /// </summary>
     public virtual bool MeetsRequirements(Pawn pawn)
     {
+        if (CustomizationPreview.IsStandIn(pawn))
+        {
+            return true;
+        }
+
         //Research first, then MeetsPawnRequirements so subclass overrides of it still count.
         RequirementContext context = null;
         foreach (var requirement in AllRequirements)
@@ -307,6 +317,12 @@ public class DecorationDef : Def
     /// </summary>
     public virtual bool HasRequirements(Pawn pawn, out string lockedReason)
     {
+        if (CustomizationPreview.IsStandIn(pawn))
+        {
+            lockedReason = string.Empty;
+            return true;
+        }
+
         return RequirementUtility.Report(AllRequirements, new RequirementContext(pawn), out lockedReason);
     }
 

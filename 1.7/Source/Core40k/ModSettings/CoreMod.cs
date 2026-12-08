@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 
@@ -16,8 +17,24 @@ public abstract class CoreMod : Mod
     private bool tabsInitialized = false;
     protected ModSettingTab currentSettingTab;
     
+    //Mods whose PatchOperationToggle patches this window lists.
+    protected virtual List<ModContentPack> PatchTogglePacks()
+    {
+        return [Content];
+    }
+
     public virtual void InitializeTabs()
     {
+        var packs = PatchTogglePacks().Where(pack => PatchToggleUtility.TogglesFor(pack).Count > 0).ToList();
+        if (packs.Count > 0)
+        {
+            var patchTab = new ModSettingTab_PatchToggles(packs);
+            tabs.Add(new TabRecord("BEWH.ModSettings.TabPatches".Translate(), delegate
+            {
+                currentSettingTab = patchTab;
+            }, () => currentSettingTab == patchTab));
+        }
+
         tabsInitialized = true;
     }
     

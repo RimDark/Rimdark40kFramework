@@ -35,6 +35,9 @@ public class Core40kModSettings : ModSettings
     public const float DefaultRepairCostFactor = 0.5f;
 
     public float repairCostFactor = DefaultRepairCostFactor;
+
+    //PatchOperationToggle choices by id; an id is absent until the player changes it or an old VEF choice is imported.
+    public Dictionary<string, bool> patchToggles = new();
         
     private List<ColourPreset> colourPresets = [];
     public List<ColourPreset> ColourPresets => colourPresets;
@@ -126,6 +129,8 @@ public class Core40kModSettings : ModSettings
         Scribe_Values.Look(ref appearanceChangeWorkAmount, "appearanceChangeWorkAmount", 200f);
         Scribe_Values.Look(ref minimumWorkAmount, "minimumWorkAmount", 50f);
         Scribe_Values.Look(ref repairCostFactor, "repairCostFactor", DefaultRepairCostFactor);
+        Scribe_Collections.Look(ref patchToggles, "patchToggles", LookMode.Value, LookMode.Value);
+        patchToggles ??= new Dictionary<string, bool>();
         Scribe_Collections.Look(ref colourPresets, "colourPresets");
         Scribe_Collections.Look(ref extraDecorationPresets, "extraDecorationPresets");
 

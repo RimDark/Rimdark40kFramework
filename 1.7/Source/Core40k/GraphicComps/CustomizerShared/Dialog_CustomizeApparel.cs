@@ -15,6 +15,9 @@ public class Dialog_CustomizeApparel : Window, ICustomizationDialog
 
     private Pawn pawn;
 
+    //Preview of an item on a stand-in pawn: nothing is applied, so there is no Accept.
+    private readonly bool preview;
+
     Vector3 PortraitOffset = new Vector3(0f, 0f, 0.15f);
 
     private Vector2 apparelColorScrollPosition;
@@ -30,15 +33,18 @@ public class Dialog_CustomizeApparel : Window, ICustomizationDialog
     private CustomizationTabDef curTab;
 
     private string cachedTitle;
-    private string Title => cachedTitle ??= "StylePawn".Translate().CapitalizeFirst() + ": " + Find.ActiveLanguageWorker.WithDefiniteArticle(pawn.Name.ToStringShort, pawn.gender, plural: false, name: true).ApplyTag(TagType.Name);
+    private string Title => cachedTitle ??= preview
+        ? "BEWH.Framework.Customization.PreviewTitle".Translate(pawn.apparel.WornApparel.FirstOrDefault()?.LabelCap ?? string.Empty)
+        : "StylePawn".Translate().CapitalizeFirst() + ": " + Find.ActiveLanguageWorker.WithDefiniteArticle(pawn.Name.ToStringShort, pawn.gender, plural: false, name: true).ApplyTag(TagType.Name);
     
     public Dialog_CustomizeApparel()
     {
     }
 
-    public Dialog_CustomizeApparel(Pawn pawn)
+    public Dialog_CustomizeApparel(Pawn pawn, bool preview = false)
     {
         this.pawn = pawn;
+        this.preview = preview;
             
         foreach (var item in pawn.apparel.WornApparel.Where(a => CustomizationTabResolver.HasAnyTab(a.def)))
         {
@@ -67,7 +73,10 @@ public class Dialog_CustomizeApparel : Window, ICustomizationDialog
         }
 
         curTab = tabRecords.Keys.FirstOrFallback();
-        Find.TickManager.Pause();
+        if (!preview)
+        {
+            Find.TickManager.Pause();
+        }
     }
 
     public override void DoWindowContents(Rect inRect)
@@ -143,6 +152,12 @@ public class Dialog_CustomizeApparel : Window, ICustomizationDialog
 
     private void DrawBottomButtons(Rect inRect)
     {
+        if (preview)
+        {
+            DrawPreviewButtons(inRect);
+            return;
+        }
+
         if (Widgets.ButtonText(new Rect(inRect.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "Cancel".Translate()))
         {
             Close();
@@ -158,8 +173,63 @@ public class Dialog_CustomizeApparel : Window, ICustomizationDialog
         }
     }
 
+    private void DrawPreviewButtons(Rect inRect)
+    {
+        var bodyRect = new Rect(inRect.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y);
+        if (Widgets.ButtonText(bodyRect, "BEWH.Framework.Customization.PreviewBodyType".Translate(pawn.story.bodyType.defName)))
+        {
+            var options = new List<FloatMenuOption>();
+            foreach (var bodyType in CustomizationPreview.BodyTypes())
+            {
+                var local = bodyType;
+                options.Add(new FloatMenuOption(local.defName, delegate
+                {
+                    pawn.story.bodyType = local;
+                    if (local == BodyTypeDefOf.Female)
+                    {
+                        pawn.gender = Gender.Female;
+                    }
+                    else if (local == BodyTypeDefOf.Male)
+                    {
+                        pawn.gender = Gender.Male;
+                    }
+                    //The comps cache the worn graphic per body type.
+                    foreach (var apparel in pawn.apparel.WornApparel)
+                    {
+                        foreach (var comp in apparel.GetComps<CompGraphicParent>())
+                        {
+                            comp.Notify_GraphicChanged();
+                        }
+                    }
+                    pawn.Drawer.renderer.SetAllGraphicsDirty();
+                }));
+            }
+            Find.WindowStack.Add(new FloatMenu(options));
+        }
+        if (Widgets.ButtonText(new Rect(inRect.xMin + inRect.width / 2f - ButSize.x / 2f, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "Reset".Translate()))
+        {
+            Reset();
+            SoundDefOf.Tick_Low.PlayOneShotOnCamera();
+        }
+        if (Widgets.ButtonText(new Rect(inRect.xMax - ButSize.x, inRect.yMax - ButSize.y, ButSize.x, ButSize.y), "CloseButton".Translate()))
+        {
+            Close();
+        }
+    }
+
     public override void Close(bool doCloseSound = true)
     {
+        if (preview)
+        {
+            Closed = true;
+            base.Close(doCloseSound);
+            if (CustomizationPreview.IsStandIn(pawn))
+            {
+                CustomizationPreview.Discard();
+            }
+            return;
+        }
+
         foreach (var tab in tabDrawers)
         {
             tab.Value.OnClose(pawn, closeOnCancel, closeOnClickedOutside);

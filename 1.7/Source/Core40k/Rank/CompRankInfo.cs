@@ -135,8 +135,8 @@ public class CompRankInfo : ThingComp
     public void InvalidateCaches()
     {
         cachedRecreationSkills = null;
-        cachedStatOffset = new Dictionary<StatDef, float>();
-        cachedStatFactor = new Dictionary<StatDef, float>();
+        cachedStatOffset.Clear();
+        cachedStatFactor.Clear();
     }
 
     public Pawn ParentPawn => parent as Pawn;
@@ -362,12 +362,16 @@ public class CompRankInfo : ThingComp
 
     public int HighestRank()
     {
-        if (UnlockedRanks.NullOrEmpty())
+        var highest = -1;
+        foreach (var rank in UnlockedRanks)
         {
-            return -1;
+            if (rank.rankTier > highest)
+            {
+                highest = rank.rankTier;
+            }
         }
-            
-        return UnlockedRanks.MaxBy(rank => rank.rankTier).rankTier;
+
+        return highest;
     }
 
     public float GetDaysAsRank(RankDef rankDef)
@@ -382,44 +386,86 @@ public class CompRankInfo : ThingComp
     
     public int HighestRank(RankCategoryDef rankCategoryDef)
     {
-        if (UnlockedRanks.NullOrEmpty())
-        {
-            return -1;
-        }
-
-        var unlockedRanksOfDef = UnlockedRanksOfDef(rankCategoryDef).Where(HasRank).Select(rankDef => rankDef).ToList();
-        if (unlockedRanksOfDef.NullOrEmpty())
-        {
-            return -1;
-        }
-            
-        return unlockedRanksOfDef.MaxBy(rank => rank.rankTier).rankTier;
+        return HighestRankDef(false, rankCategoryDef)?.rankTier ?? -1;
     }
-        
+
     public RankDef HighestRankDef(bool onlySpecialist, RankCategoryDef rankCategoryDef)
     {
-        
-        var list = UnlockedRanksOfDef(rankCategoryDef).Where(def => !onlySpecialist || def.specialistRank).ToList();
-            
-        return list.NullOrEmpty() ? null : list.MaxBy(rank => rank.rankTier);
+        RankDef highest = null;
+        foreach (var data in rankCategoryDef.ranks)
+        {
+            var rank = data.rankDef;
+            if (rank == null || (onlySpecialist && !rank.specialistRank) || !HasRank(rank))
+            {
+                continue;
+            }
+
+            if (highest == null || rank.rankTier > highest.rankTier)
+            {
+                highest = rank;
+            }
+        }
+
+        return highest;
     }
-    
+
     public RankDef HighestRankDef(bool onlySpecialist)
     {
-        var list = UnlockedRanks.Where(def => !onlySpecialist || def.specialistRank).ToList();
-            
-        return list.NullOrEmpty() ? null : list.MaxBy(rank => rank.rankTier);
+        RankDef highest = null;
+        foreach (var rank in UnlockedRanks)
+        {
+            if (onlySpecialist && !rank.specialistRank)
+            {
+                continue;
+            }
+
+            if (highest == null || rank.rankTier > highest.rankTier)
+            {
+                highest = rank;
+            }
+        }
+
+        return highest;
     }
 
     public List<RankDef> UnlockedRanksOfDef(RankCategoryDef rankCategoryDef)
     {
-        var unlockedRanksOfDef = rankCategoryDef.ranks.Where(data => HasRank(data.rankDef)).Select(data => data.rankDef).ToList();
-        return unlockedRanksOfDef;
+        var result = new List<RankDef>();
+        foreach (var data in rankCategoryDef.ranks)
+        {
+            if (data.rankDef != null && HasRank(data.rankDef))
+            {
+                result.Add(data.rankDef);
+            }
+        }
+
+        return result;
     }
 
     public bool HasRankOfCategory(RankCategoryDef rankCategoryDef)
     {
-        return UnlockedRanksOfDef(rankCategoryDef).Any();
+        foreach (var data in rankCategoryDef.ranks)
+        {
+            if (data.rankDef != null && HasRank(data.rankDef))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private bool HoldsLimitedRank()
+    {
+        foreach (var rank in UnlockedRanks)
+        {
+            if (rank != null && RankUtils.IsLimited(rank))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public void ResetRanks(RankCategoryDef rankCategoryDef)
@@ -454,14 +500,20 @@ public class CompRankInfo : ThingComp
             rank.Notify_Killed(this, prevMap, dinfo);
         }
         LimitCountedRanks.Clear();
-        GameComponentRankInfo.Notify_RankHoldersChanged();
+        if (HoldsLimitedRank())
+        {
+            GameComponentRankInfo.Notify_RankHoldersChanged();
+        }
     }
 
     public override void PostDestroy(DestroyMode mode, Map previousMap)
     {
         base.PostDestroy(mode, previousMap);
         LimitCountedRanks.Clear();
-        GameComponentRankInfo.Notify_RankHoldersChanged();
+        if (HoldsLimitedRank())
+        {
+            GameComponentRankInfo.Notify_RankHoldersChanged();
+        }
     }
 
     public void IncreaseDaysForAllRank()

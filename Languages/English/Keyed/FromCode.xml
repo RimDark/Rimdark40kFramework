@@ -29,6 +29,8 @@
   <BEWH.ModSettings.TabCustomization>Customization</BEWH.ModSettings.TabCustomization>
   <BEWH.ModSettings.TabDebug>Debug</BEWH.ModSettings.TabDebug>
   <BEWH.ModSettings.TabMisc>Misc</BEWH.ModSettings.TabMisc>
+  <BEWH.ModSettings.TabPatches>Patch options</BEWH.ModSettings.TabPatches>
+  <BEWH.ModSettings.PatchTogglesRestart>Changes here take effect after restarting the game.</BEWH.ModSettings.PatchTogglesRestart>
 
   <BEWH.ModSettings.CheckVEFPatches>Remember to check Vanilla Expanded Framework toggleable patches for more settings for this mod!</BEWH.ModSettings.CheckVEFPatches>
 
@@ -118,6 +120,10 @@
   <BEWH.Framework.Customization.IncompatibleWithCurrentDecoration>Incompatible with currently selected decoration: {0}</BEWH.Framework.Customization.IncompatibleWithCurrentDecoration>
   <BEWH.Framework.Customization.IncompatibleWithCurrentDecorations>Incompatible with currently selected decorations: {0}</BEWH.Framework.Customization.IncompatibleWithCurrentDecorations>
   <BEWH.Framework.Customization.AlternativeBaseTexture>Alt. Textures</BEWH.Framework.Customization.AlternativeBaseTexture>
+  <BEWH.Framework.Customization.CustomizableTip>Customizable</BEWH.Framework.Customization.CustomizableTip>
+  <BEWH.Framework.Customization.PreviewButton>Preview appearance</BEWH.Framework.Customization.PreviewButton>
+  <BEWH.Framework.Customization.PreviewTitle>Preview: {0}</BEWH.Framework.Customization.PreviewTitle>
+  <BEWH.Framework.Customization.PreviewBodyType>Body: {0}</BEWH.Framework.Customization.PreviewBodyType>
   <BEWH.Framework.Customization.BaseTexture>Base Texture: </BEWH.Framework.Customization.BaseTexture>
 
   <!--=== Decoration cost and work ===-->

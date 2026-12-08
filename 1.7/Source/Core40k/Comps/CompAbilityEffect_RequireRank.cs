@@ -1,4 +1,5 @@
-﻿using System.Linq;
+﻿using System.Collections.Generic;
+using System.Linq;
 using RimWorld;
 using Verse;
 
@@ -8,17 +9,25 @@ public class CompAbilityEffect_RequireRank : CompAbilityEffect
 {
     private new CompProperties_AbilityRequireRank Props => (CompProperties_AbilityRequireRank)props;
 
-    private string RequirementLabel
+    private string requirementLabel;
+
+    private string RequirementLabel => requirementLabel ??= BuildRequirementLabel();
+
+    private string BuildRequirementLabel()
     {
-        get
+        var parts = new List<string>();
+        if (!Props.requiredRanksAll.NullOrEmpty())
         {
-            var parts = Props.requiredRanksAll.Select(rank => rank.label).ToList();
-            if (!Props.requiredRanksOneAmong.NullOrEmpty())
+            foreach (var rank in Props.requiredRanksAll)
             {
-                parts.Add(Props.requiredRanksOneAmong.Select(rank => rank.label).ToCommaListOr());
+                parts.Add(rank.label);
             }
-            return parts.ToCommaList();
         }
+        if (!Props.requiredRanksOneAmong.NullOrEmpty())
+        {
+            parts.Add(Props.requiredRanksOneAmong.Select(rank => rank.label).ToCommaListOr());
+        }
+        return parts.ToCommaList();
     }
 
     /// <summary>
@@ -34,18 +43,37 @@ public class CompAbilityEffect_RequireRank : CompAbilityEffect
             return true;
         }
 
-        var rankComp = pawn?.GetComp<CompRankInfo>();
+        var rankComp = Core40kPawnData.Of(pawn);
         if (rankComp == null)
         {
             return false;
         }
 
-        if (needsAll && props.requiredRanksAll.Any(rank => !rankComp.HasRank(rank)))
+        if (needsAll)
         {
-            return false;
+            foreach (var rank in props.requiredRanksAll)
+            {
+                if (!rankComp.HasRank(rank))
+                {
+                    return false;
+                }
+            }
         }
 
-        return !needsOneAmong || props.requiredRanksOneAmong.Any(rankComp.HasRank);
+        if (!needsOneAmong)
+        {
+            return true;
+        }
+
+        foreach (var rank in props.requiredRanksOneAmong)
+        {
+            if (rankComp.HasRank(rank))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     public override bool GizmoDisabled(out string reason)

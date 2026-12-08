@@ -117,7 +117,7 @@ public static class UpgradeCostUtility
     public static bool CanAfford(Pawn pawn, List<ThingDefCountClass> cost, out ThingDefCountClass missing)
     {
         missing = null;
-        if (cost.NullOrEmpty())
+        if (cost.NullOrEmpty() || CustomizationPreview.IsStandIn(pawn))
         {
             return true;
         }
