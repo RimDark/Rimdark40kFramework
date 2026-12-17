@@ -128,7 +128,7 @@ public class Dialog_CustomizePawnBody : Window, ICustomizationDialog
     }
 
     //Four views like the armour dialog: west, south, east, north from the top. The materials are drawn straight from
-    //the painted body graphic, so a mirrored side (no west texture) is flipped here as it is on the map.
+    //the painted body graphic, so the west view is flipped here: pawn bodies always use a mirrored mesh facing west.
     private void DrawPawn(Rect rect)
     {
         var multiColor = pawn.GetComp<CompMultiColorPawn>();
@@ -153,7 +153,7 @@ public class Dialog_CustomizePawnBody : Window, ICustomizationDialog
             }
 
             var tex = material.mainTexture;
-            var flipped = (rot == Rot4.West && graphic.WestFlipped) || (rot == Rot4.East && graphic.EastFlipped);
+            var flipped = rot == Rot4.West;
             var texCoords = flipped ? new Rect(1f, 0f, -1f, 1f) : new Rect(0f, 0f, 1f, 1f);
             Widgets.DrawTextureFitted(position.ContractedBy(1f), tex, 1f, new Vector2(tex.width, tex.height), texCoords, 0f, material);
         }

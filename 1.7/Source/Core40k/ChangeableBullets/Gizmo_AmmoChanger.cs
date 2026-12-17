@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using UnityEngine;
 using Verse;
 using Verse.AI;
@@ -11,6 +12,8 @@ public class Gizmo_AmmoChanger : Command
     private float Width => 75f;
 
     private Comp_AmmoChanger compAmmoChanger;
+    //This gizmo plus every same-ammo gizmo the grid merged into it (multi-selection).
+    private readonly List<Comp_AmmoChanger> mergedComps = [];
 
     private ThingDef tooltipFor;
     private string tooltip;
@@ -18,6 +21,55 @@ public class Gizmo_AmmoChanger : Command
     public Gizmo_AmmoChanger(Comp_AmmoChanger compAmmoChanger)
     {
         this.compAmmoChanger = compAmmoChanger;
+        mergedComps.Add(compAmmoChanger);
+    }
+
+    public override bool GroupsWith(Gizmo other)
+    {
+        if (other is not Gizmo_AmmoChanger otherGizmo)
+        {
+            return false;
+        }
+
+        var mine = compAmmoChanger?.AvailableProjectiles;
+        var theirs = otherGizmo.compAmmoChanger?.AvailableProjectiles;
+        if (mine == null || theirs == null)
+        {
+            return false;
+        }
+
+        return mine == theirs || (mine.Count == theirs.Count && !mine.Except(theirs).Any());
+    }
+
+    public override void MergeWith(Gizmo other)
+    {
+        base.MergeWith(other);
+        if (other is Gizmo_AmmoChanger { compAmmoChanger: { } otherComp } && !mergedComps.Contains(otherComp))
+        {
+            mergedComps.Add(otherComp);
+        }
+    }
+
+    private void OrderAmmoChange(ThingDef projectile)
+    {
+        foreach (var comp in mergedComps)
+        {
+            if (comp.CurrentlySelectedProjectile == projectile)
+            {
+                continue;
+            }
+
+            var wielder = comp.pawn;
+            if (wielder?.jobs == null)
+            {
+                continue;
+            }
+
+            if (wielder.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Core40kDefOf.BEWH_ChangeAmmo, comp.Weapon), JobTag.Misc))
+            {
+                comp.SetNextProjectile(projectile);
+            }
+        }
     }
 
     private string TooltipFor(ThingDef projectile)
@@ -62,21 +114,9 @@ public class Gizmo_AmmoChanger : Command
             var list = new List<FloatMenuOption>();
             foreach (var availableProjectile in compAmmoChanger.AvailableProjectiles)
             {
-                var menuOption = new FloatMenuOption(availableProjectile.label.CapitalizeFirst(), delegate
-                {
-                    var wielder = compAmmoChanger.pawn;
-                    if (wielder?.jobs == null)
-                    {
-                        return;
-                    }
-
-                    if (wielder.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Core40kDefOf.BEWH_ChangeAmmo, compAmmoChanger.Weapon), JobTag.Misc))
-                    {
-                        compAmmoChanger.SetNextProjectile(availableProjectile);
-                    }
-                }, Widgets.PlaceholderIconTex, Color.white);
+                var menuOption = new FloatMenuOption(availableProjectile.label.CapitalizeFirst(), () => OrderAmmoChange(availableProjectile), Widgets.PlaceholderIconTex, Color.white);
                 
-                if (availableProjectile == selectedProjectile)
+                if (mergedComps.All(comp => comp.CurrentlySelectedProjectile == availableProjectile))
                 {
                     menuOption.Disabled = true;
                     menuOption.tooltip = "BEWH.Framework.AmmoChanger.CurrentlyEquipped".Translate();
