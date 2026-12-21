@@ -17,3 +17,6 @@
 1.7/Source/Core40k/.vs
 1.7/Source/Core40k/packages
 1.7/Source/Core40k/Properties/packages.config
+
+# wiki is its own repo
+/Rimdark40kFramework.wiki/
