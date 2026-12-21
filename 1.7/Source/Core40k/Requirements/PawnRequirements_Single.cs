@@ -202,10 +202,10 @@ public class PawnRequirement_IncompatibleRanks : PawnRequirement
 }
 
 /// <summary>
-/// One of the listed body types, as worn: a body type forced by the pawn's customizable armour
-/// (DefModExtension_ForcesBodyType) counts, and modded body types match through their fallback chain.
-/// Met when the pawn wears no customizable armour (or there is no pawn), since body-typed decorations only
-/// matter on armour; this is the check behind appliesToBodyTypes on armour decorations.
+/// One of the listed body types, as worn: the body type the decorated apparel forces
+/// (DefModExtension_ForcesBodyType), or the pawn's own. Checked on anything but apparel, a body type forced by any of
+/// the pawn's customizable armour counts, and it is met when the pawn wears none. Modded body types match through
+/// BodyTypeUtils.CountsAsAny. Met when there is no pawn.
 /// </summary>
 public class PawnRequirement_BodyType : PawnRequirement
 {
@@ -213,37 +213,57 @@ public class PawnRequirement_BodyType : PawnRequirement
 
     public override bool IsEmpty => bodyTypes.NullOrEmpty();
 
-    private static bool TryGetWornBodyType(Pawn pawn, out BodyTypeDef bodyType)
+    private static bool TryGetWornBodyType(RequirementContext context, out BodyTypeDef bodyType)
     {
+        var pawn = context.pawn;
         bodyType = null;
-        if (pawn?.apparel == null)
+        if (pawn == null)
         {
             return false;
         }
 
+        if (context.item is Apparel apparel)
+        {
+            bodyType = BodyTypeUtils.SafeBodyType(pawn, ForcedBodyType(apparel));
+            return true;
+        }
+
+        if (pawn.apparel == null)
+        {
+            return false;
+        }
+
+        var wearsCustomizable = false;
+        BodyTypeDef forced = null;
         var wornApparel = pawn.apparel.WornApparel;
-        for (var i = 0; i < wornApparel.Count; i++)
+        for (var i = 0; i < wornApparel.Count && forced == null; i++)
         {
             if (!wornApparel[i].HasComp<CompDecorative>())
             {
                 continue;
             }
 
-            bodyType = BodyTypeUtils.SafeBodyType(pawn, wornApparel[i].def?.GetModExtension<DefModExtension_ForcesBodyType>()?.forcedBodyType);
-            return true;
+            wearsCustomizable = true;
+            forced = ForcedBodyType(wornApparel[i]);
         }
 
-        return false;
+        bodyType = BodyTypeUtils.SafeBodyType(pawn, forced);
+        return wearsCustomizable;
+    }
+
+    private static BodyTypeDef ForcedBodyType(Apparel apparel)
+    {
+        return apparel.def.GetModExtension<DefModExtension_ForcesBodyType>()?.forcedBodyType;
     }
 
     public override bool Describe(RequirementContext context, RequirementReport report)
     {
-        if (bodyTypes.NullOrEmpty() || !TryGetWornBodyType(context.pawn, out var bodyType))
+        if (bodyTypes.NullOrEmpty() || !TryGetWornBodyType(context, out var bodyType))
         {
             return true;
         }
 
-        var met = BodyTypeUtils.MatchesAny(bodyType, bodyTypes, out var matched);
+        var met = BodyTypeUtils.CountsAsAny(bodyType, bodyTypes, out var matched);
         report.Header("BEWH.Framework.Requirements.BodyTypeAtLeastOne".Translate());
         foreach (var listed in bodyTypes)
         {
@@ -255,7 +275,7 @@ public class PawnRequirement_BodyType : PawnRequirement
 
     public override bool IsMet(RequirementContext context)
     {
-        return bodyTypes.NullOrEmpty() || !TryGetWornBodyType(context.pawn, out var bodyType) || BodyTypeUtils.MatchesAny(bodyType, bodyTypes, out _);
+        return bodyTypes.NullOrEmpty() || !TryGetWornBodyType(context, out var bodyType) || BodyTypeUtils.CountsAsAny(bodyType, bodyTypes, out _);
     }
 
     public override IEnumerable<string> ConfigErrors(Def parent)

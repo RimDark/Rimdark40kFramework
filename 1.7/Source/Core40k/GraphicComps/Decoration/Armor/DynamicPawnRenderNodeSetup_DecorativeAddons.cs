@@ -108,11 +108,8 @@ public class DynamicPawnRenderNodeSetup_DecorativeAddons : DynamicPawnRenderNode
         var pawnRenderNodeProperty = MakeBaseProps(decorationDef, decorationSettings, decorativeComp);
         pawnRenderNodeProperty.parentTagDef = decorationDef.drawInHeadSpace ? PawnRenderNodeTagDefOf.Head : PawnRenderNodeTagDefOf.Body;
         pawnRenderNodeProperty.workerClass = typeof(PawnRenderNodeWorker_AttachmentExtraDecorationBody);
-        //A modded bodytype will never be in appliesToBodyTypes literally; accept it when any
-        //bodytype it falls back to is listed, and render with that one's textures.
-        pawnRenderNodeProperty.useBodyType =
-            BodyTypeUtils.MatchesAny(pawnBodyType, decorationDef.appliesToBodyTypes, out var matched);
-        pawnRenderNodeProperty.bodyType = matched ?? pawnBodyType;
+        pawnRenderNodeProperty.useBodyType = decorationDef.UsesBodyTypedArt(pawnBodyType, out var artBodyType);
+        pawnRenderNodeProperty.bodyType = artBodyType;
 
         return pawnRenderNodeProperty;
     }

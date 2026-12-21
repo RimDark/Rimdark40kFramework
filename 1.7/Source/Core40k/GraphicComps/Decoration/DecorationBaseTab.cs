@@ -592,7 +592,7 @@ public class DecorationBaseTab : CustomizerTabDrawer
                 Widgets.DrawStrongHighlight(iconRect.ExpandedBy(3f));
             }
 
-            var hasReq = HasRequirementsCached(decoDef, out var reason);
+            var hasReq = HasRequirementsCached(decoDef, decorativeComp.parent, out var reason);
             var incompatibleDeco = DecoIsIncompatible(decoDef, decorativeComp, out var incompatibleReason);
             string lockReason = null;
             var locked = hasDeco && decorativeComp.IsDecorationLocked(decoDef, out lockReason);
@@ -723,7 +723,7 @@ public class DecorationBaseTab : CustomizerTabDrawer
         return result;
     }
 
-    private readonly Dictionary<DecorationDef, (bool met, string reason)> requirementCache = new();
+    private readonly Dictionary<(DecorationDef def, Thing item), (bool met, string reason)> requirementCache = new();
     private readonly Dictionary<DecorationDef, string> tooltipCache = new();
     private readonly Dictionary<CompDecorativeBase, CompAlternateTexture> alternateTextureComps = new();
 
@@ -797,16 +797,16 @@ public class DecorationBaseTab : CustomizerTabDrawer
         return tipTooltip;
     }
 
-    private bool HasRequirementsCached(DecorationDef decoDef, out string reason)
+    private bool HasRequirementsCached(DecorationDef decoDef, Thing item, out string reason)
     {
-        if (requirementCache.TryGetValue(decoDef, out var cached))
+        if (requirementCache.TryGetValue((decoDef, item), out var cached))
         {
             reason = cached.reason;
             return cached.met;
         }
 
-        var met = decoDef.HasRequirements(selPawn, out reason);
-        requirementCache.Add(decoDef, (met, reason));
+        var met = decoDef.HasRequirements(selPawn, item, out reason);
+        requirementCache.Add((decoDef, item), (met, reason));
         return met;
     }
 
@@ -1080,7 +1080,7 @@ public class DecorationBaseTab : CustomizerTabDrawer
 
                 var path = decoDef.drawnTextureIconPath;
                 var shader = mask.setsNull ? Core40kDefOf.BEWH_CutoutThreeColor.Shader : mask.shaderType?.Shader ?? decoDef.shaderType.Shader;
-                var graphic = MultiColorUtils.GetGraphic<Graphic_Multi>(path, shader, Vector2.one, decorativeComp.Decorations[decoDef].Color, decorativeComp.Decorations[decoDef].ColorTwo, decorativeComp.Decorations[decoDef].ColorThree, null, mask?.maskPath ?? path + "_mask");
+                var graphic = MultiColorUtils.GetGraphic<Graphic_Multi>(path, shader, Vector2.one, decorativeComp.Decorations[decoDef].Color, decorativeComp.Decorations[decoDef].ColorTwo, decorativeComp.Decorations[decoDef].ColorThree, null, mask?.maskPath ?? BodyTypeUtils.DefaultMaskPath(path));
                 var material = graphic?.MatSouth ?? BaseContent.BadMat;
                 cachedMaterials.Add((decoDef, mask), material);
                 recache = false;

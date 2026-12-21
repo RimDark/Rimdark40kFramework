@@ -60,12 +60,7 @@ public static class ArmorDecorationGraphicUtility
         }
         else
         {
-            maskPath = decoration.drawnTextureIconPath;
-            if (useBodyType)
-            {
-                maskPath = BodyTypeUtils.BodyTypedMaskPath(maskPath, bodyType) ?? maskPath;
-            }
-            maskPath += "_mask";
+            maskPath = BodyTypeUtils.DefaultMaskPath(texPath);
         }
 
         return MultiColorUtils.GetGraphic<Graphic_Multi>(

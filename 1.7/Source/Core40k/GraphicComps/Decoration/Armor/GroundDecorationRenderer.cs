@@ -341,13 +341,8 @@ public static class GroundDecorationRenderer
                 continue;
             }
 
-            var useBodyType = false;
             var graphicBodyType = apparelBodyType;
-            if (bodyComp && BodyTypeUtils.MatchesAny(apparelBodyType, decoration.appliesToBodyTypes, out var matched))
-            {
-                useBodyType = true;
-                graphicBodyType = matched ?? apparelBodyType;
-            }
+            var useBodyType = bodyComp && decoration.UsesBodyTypedArt(apparelBodyType, out graphicBodyType);
 
             var material = ArmorDecorationGraphicUtility.BuildGraphic(decoration, settings, useBodyType, graphicBodyType)?.MatAt(Rot4.South);
             if (material == null)

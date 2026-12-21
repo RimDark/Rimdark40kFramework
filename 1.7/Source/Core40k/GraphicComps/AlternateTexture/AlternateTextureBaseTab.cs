@@ -131,10 +131,10 @@ public class AlternateTextureBaseTab : CustomizerTabDrawer
                         tipTooltip += "\n" + "BEWH.Framework.Customization.IncompatibleWithLockedDecoration".Translate(lockReason);
                     }
                     var alternate = alternateByType.Value[i];
-                    var requirementsMissing = !alternateFormSelected && alternate != null && !alternate.MeetsRequirements(pawn);
+                    var requirementsMissing = !alternateFormSelected && alternate != null && !alternate.MeetsRequirements(pawn, alternateComp.parent);
                     if (requirementsMissing)
                     {
-                        alternate.HasRequirements(pawn, out var requirementReason);
+                        alternate.HasRequirements(pawn, alternateComp.parent, out var requirementReason);
                         tipTooltip += "\n" + "BEWH.Framework.Customization.RequirementNotMet".Translate() + requirementReason;
                     }
                     var blocked = blockedByLock || requirementsMissing;

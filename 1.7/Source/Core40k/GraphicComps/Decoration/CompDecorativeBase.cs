@@ -408,7 +408,7 @@ public class CompDecorativeBase : CompGraphicParent
             {
                 continue;
             }
-            if (def == null || !def.MeetsPawnRequirements(pawn))
+            if (def == null || !def.MeetsPawnRequirements(pawn, parent))
             {
                 toRemove ??= [];
                 toRemove.Add(def);
@@ -555,7 +555,7 @@ public class CompDecorativeBase : CompGraphicParent
             {
                 continue;
             }
-            if (skipped != null && !decoDef.MeetsRequirements(pawn))
+            if (skipped != null && !decoDef.MeetsRequirements(pawn, parent))
             {
                 skipped.Add(decoDef);
                 continue;
@@ -595,7 +595,7 @@ public class CompDecorativeBase : CompGraphicParent
             {
                 continue;
             }
-            if (skipped != null && !presetPart.decorationDef.MeetsRequirements(pawn))
+            if (skipped != null && !presetPart.decorationDef.MeetsRequirements(pawn, parent))
             {
                 skipped.Add(presetPart.decorationDef);
                 continue;

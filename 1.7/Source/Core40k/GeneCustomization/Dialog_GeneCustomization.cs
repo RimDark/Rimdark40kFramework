@@ -654,7 +654,7 @@ public class Dialog_GeneCustomization : Window
             {
                 var path = variant.texPath;
                 var shader = mask.setsNull ? Core40kDefOf.BEWH_CutoutThreeColor.Shader : mask.shaderType?.Shader ?? variant.shaderType.Shader;
-                var graphic = MultiColorUtils.GetGraphic<Graphic_Multi>(path, shader, Vector2.one, settings.Color, settings.ColorTwo, settings.ColorThree, null, mask.maskPath ?? path + "_mask");
+                var graphic = MultiColorUtils.GetGraphic<Graphic_Multi>(path, shader, Vector2.one, settings.Color, settings.ColorTwo, settings.ColorThree, null, mask.maskPath ?? BodyTypeUtils.DefaultMaskPath(path));
                 material = graphic?.MatSouth ?? BaseContent.BadMat;
                 cachedMaterials.Add((variant, mask), material);
             }

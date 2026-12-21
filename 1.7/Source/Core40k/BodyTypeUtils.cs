@@ -28,6 +28,7 @@ public static class BodyTypeUtils
 
     private static readonly Dictionary<(string, BodyTypeDef, Gender), string> pathCache = new();
     private static readonly Dictionary<(string, BodyTypeDef, Gender), string> maskPathCache = new();
+    private static readonly Dictionary<string, string> defaultMaskPathCache = new();
     private static readonly Dictionary<BodyTypeDef, List<BodyTypeDef>> chainCache = new();
 
     /// <summary>
@@ -66,11 +67,15 @@ public static class BodyTypeUtils
         {
             return false;
         }
+        return HasFacingTexture(path) || ContentFinder<Texture2D>.Get(path, false) != null;
+    }
+
+    private static bool HasFacingTexture(string path)
+    {
         return ContentFinder<Texture2D>.Get(path + "_south", false) != null
                || ContentFinder<Texture2D>.Get(path + "_north", false) != null
                || ContentFinder<Texture2D>.Get(path + "_east", false) != null
-               || ContentFinder<Texture2D>.Get(path + "_west", false) != null
-               || ContentFinder<Texture2D>.Get(path, false) != null;
+               || ContentFinder<Texture2D>.Get(path + "_west", false) != null;
     }
 
     private static List<BodyTypeDef> vanillaBodyTypes;
@@ -214,8 +219,89 @@ public static class BodyTypeUtils
     }
 
     /// <summary>
-    /// Does this bodytype - or anything it falls back to - appear in the list? Lets
-    /// appliesToBodyTypes keep working for modded bodytypes.
+    /// The mask path for a texture with no mask of its own picked. Null makes Graphic_Multi use the vanilla
+    /// "path_southm"; the framework's older "path_mask_south" wins where that art exists.
+    /// </summary>
+    public static string DefaultMaskPath(string resolvedTexPath)
+    {
+        if (resolvedTexPath.NullOrEmpty())
+        {
+            return null;
+        }
+
+        if (!defaultMaskPathCache.TryGetValue(resolvedTexPath, out var maskPath))
+        {
+            var legacyPath = resolvedTexPath + "_mask";
+            maskPath = HasFacingTexture(legacyPath) ? legacyPath : null;
+            defaultMaskPathCache[resolvedTexPath] = maskPath;
+        }
+
+        return maskPath;
+    }
+
+    /// <summary>
+    /// The bodytypes with art of their own ("path_Hulk_south"), or none if there is plain "path_south" art.
+    /// A lone "path.png" doesn't count as plain art, as that is usually the item's picture.
+    /// </summary>
+    public static List<BodyTypeDef> DetectBodyTypedArt(string path)
+    {
+        if (path.NullOrEmpty() || HasFacingTexture(path))
+        {
+            return [];
+        }
+
+        return DefDatabase<BodyTypeDef>.AllDefsListForReading
+            .Where(bodyType => HasFacingTexture(path + "_" + bodyType.defName))
+            .ToList();
+    }
+
+    /// <summary>
+    /// Whether the bodytype itself counts as one of the listed ones, unlike MatchesAny, which also accepts whatever
+    /// it would borrow textures from. Vanilla bodytypes only match themselves; a modded one also matches its declared
+    /// fallbacks, then the vanilla bodytype its defName contains.
+    /// </summary>
+    public static bool CountsAsAny(BodyTypeDef bodyType, List<BodyTypeDef> list, out BodyTypeDef matched)
+    {
+        matched = null;
+        if (bodyType == null || list.NullOrEmpty())
+        {
+            return false;
+        }
+
+        if (list.Contains(bodyType))
+        {
+            matched = bodyType;
+            return true;
+        }
+
+        matched = bodyType.GetModExtension<DefModExtension_BodyTypeTextureFallback>()?.fallbackTo?.FirstOrDefault(list.Contains);
+        if (matched != null)
+        {
+            return true;
+        }
+
+        if (VanillaBodyTypes.Contains(bodyType))
+        {
+            return false;
+        }
+
+        //Longest name first, as "Female" contains "Male".
+        var named = VanillaBodyTypes
+            .Where(v => v != null && bodyType.defName.IndexOf(v.defName, StringComparison.OrdinalIgnoreCase) >= 0)
+            .OrderByDescending(v => v.defName.Length)
+            .FirstOrDefault();
+        if (named == null || !list.Contains(named))
+        {
+            return false;
+        }
+
+        matched = named;
+        return true;
+    }
+
+    /// <summary>
+    /// Does this bodytype - or anything it falls back to - appear in the list? For picking textures; use
+    /// CountsAsAny to restrict something to certain bodytypes.
     /// </summary>
     public static bool MatchesAny(BodyTypeDef bodyType, List<BodyTypeDef> list, out BodyTypeDef matched)
     {

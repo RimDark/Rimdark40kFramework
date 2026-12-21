@@ -47,7 +47,33 @@ public class ExtraDecorationDef : DecorationDef
         return flippedRotations;
     }
     
+    //Optional: the body types this has textures for. Only needed when there is plain "path_south" art as well, as
+    //body-typed art is otherwise detected. Restricts nothing; that takes a PawnRequirement_BodyType.
     public List<BodyTypeDef> appliesToBodyTypes = [];
+
+    [Unsaved]
+    private List<BodyTypeDef> detectedBodyTypes = [];
+
+    //Called once at startup, when textures are loaded.
+    internal void DetectBodyTypedArt()
+    {
+        detectedBodyTypes = BodyTypeUtils.DetectBodyTypedArt(drawnTextureIconPath);
+    }
+
+    /// <summary>
+    /// Whether this draws body-typed textures on that body type, and the body type to look them up with.
+    /// </summary>
+    public bool UsesBodyTypedArt(BodyTypeDef wornBodyType, out BodyTypeDef artBodyType)
+    {
+        if (BodyTypeUtils.MatchesAny(wornBodyType, appliesToBodyTypes, out artBodyType)
+            || BodyTypeUtils.MatchesAny(wornBodyType, detectedBodyTypes, out artBodyType))
+        {
+            return true;
+        }
+
+        artBodyType = wornBodyType;
+        return false;
+    }
 
     //Mask channels that glow, unaffected by darkness, while the player has the decoration's glow turned on.
     public List<GlowChannel> glowChannels = [];
@@ -119,14 +145,6 @@ public class ExtraDecorationDef : DecorationDef
         if (isInternal && HasGlow)
         {
             yield return "isInternal but has glowChannels - internal upgrades are never drawn";
-        }
-    }
-
-    protected override void AddBuiltInRequirements(List<PawnRequirement> list)
-    {
-        if (!appliesToBodyTypes.NullOrEmpty())
-        {
-            list.Add(new PawnRequirement_BodyType { bodyTypes = appliesToBodyTypes });
         }
     }
 }

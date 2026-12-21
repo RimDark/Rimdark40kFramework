@@ -10,6 +10,9 @@ public class RequirementContext
 {
     public readonly Pawn pawn;
 
+    //The item being customized, when there is one.
+    public readonly Thing item;
+
     //Only set for rank checks.
     public readonly RankDef rank;
     public readonly RankCategoryDef category;
@@ -21,6 +24,12 @@ public class RequirementContext
     public RequirementContext(Pawn pawn)
     {
         this.pawn = pawn;
+    }
+
+    public RequirementContext(Pawn pawn, Thing item)
+    {
+        this.pawn = pawn;
+        this.item = item;
     }
 
     public RequirementContext(Pawn pawn, CompRankInfo rankComp, RankDef rank, RankCategoryDef category)

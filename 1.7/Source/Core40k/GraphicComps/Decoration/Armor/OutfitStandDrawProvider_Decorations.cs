@@ -40,13 +40,8 @@ public class OutfitStandDrawProvider_Decorations : OutfitStandDrawProvider
             }
 
             //Only body decorations resolve bodytyped textures on a pawn, so the stand does the same.
-            var useBodyType = false;
             var graphicBodyType = context.ApparelBodyType;
-            if (bodyComp && BodyTypeUtils.MatchesAny(context.ApparelBodyType, decoration.appliesToBodyTypes, out var matched))
-            {
-                useBodyType = true;
-                graphicBodyType = matched ?? context.ApparelBodyType;
-            }
+            var useBodyType = bodyComp && decoration.UsesBodyTypedArt(context.ApparelBodyType, out graphicBodyType);
 
             var headSpace = !bodyComp || decoration.drawInHeadSpace;
 

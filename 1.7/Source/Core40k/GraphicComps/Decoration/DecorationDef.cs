@@ -254,8 +254,7 @@ public class DecorationDef : Def
     private List<PawnRequirement> allRequirements;
 
     /// <summary>
-    /// Every requirement of this decoration: the ones built from the mustHave fields (and, on armour decorations,
-    /// appliesToBodyTypes), then &lt;requirements&gt;.
+    /// Every requirement of this decoration: the ones built from the mustHave fields, then &lt;requirements&gt;.
     /// </summary>
     public List<PawnRequirement> AllRequirements => allRequirements ??= BuildRequirementList();
 
@@ -275,6 +274,53 @@ public class DecorationDef : Def
     {
     }
 
+    //The item the checks below are made for. Not a parameter, so subclasses that override the pawn-only methods
+    //still take part in the checks made with an item.
+    [ThreadStatic]
+    private static Thing checkedItem;
+
+    public bool MeetsPawnRequirements(Pawn pawn, Thing item)
+    {
+        var previous = checkedItem;
+        checkedItem = item;
+        try
+        {
+            return MeetsPawnRequirements(pawn);
+        }
+        finally
+        {
+            checkedItem = previous;
+        }
+    }
+
+    public bool MeetsRequirements(Pawn pawn, Thing item)
+    {
+        var previous = checkedItem;
+        checkedItem = item;
+        try
+        {
+            return MeetsRequirements(pawn);
+        }
+        finally
+        {
+            checkedItem = previous;
+        }
+    }
+
+    public bool HasRequirements(Pawn pawn, Thing item, out string lockedReason)
+    {
+        var previous = checkedItem;
+        checkedItem = item;
+        try
+        {
+            return HasRequirements(pawn, out lockedReason);
+        }
+        finally
+        {
+            checkedItem = previous;
+        }
+    }
+
     /// <summary>
     /// The requirements that look at the pawn, without building the reason text. Used to validate fitted
     /// decorations on equip; research is left out as it only gates fitting a decoration.
@@ -286,7 +332,7 @@ public class DecorationDef : Def
             return true;
         }
 
-        return RequirementUtility.AllMet(AllRequirements, new RequirementContext(pawn), pawnOnly: true);
+        return RequirementUtility.AllMet(AllRequirements, new RequirementContext(pawn, checkedItem), pawnOnly: true);
     }
 
     /// <summary>
@@ -303,7 +349,7 @@ public class DecorationDef : Def
         RequirementContext context = null;
         foreach (var requirement in AllRequirements)
         {
-            if (!requirement.DependsOnPawn && !requirement.IsMet(context ??= new RequirementContext(pawn)))
+            if (!requirement.DependsOnPawn && !requirement.IsMet(context ??= new RequirementContext(pawn, checkedItem)))
             {
                 return false;
             }
@@ -323,7 +369,7 @@ public class DecorationDef : Def
             return true;
         }
 
-        return RequirementUtility.Report(AllRequirements, new RequirementContext(pawn), out lockedReason);
+        return RequirementUtility.Report(AllRequirements, new RequirementContext(pawn, checkedItem), out lockedReason);
     }
 
     public override IEnumerable<StatDrawEntry> SpecialDisplayStats(StatRequest req)

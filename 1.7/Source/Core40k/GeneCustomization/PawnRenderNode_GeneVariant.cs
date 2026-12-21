@@ -54,12 +54,7 @@ public class PawnRenderNode_GeneVariant : PawnRenderNode
         }
         else
         {
-            maskPath = propsMulti.texPath;
-            if (useBodyType)
-            {
-                maskPath = BodyTypeUtils.BodyTypedMaskPath(maskPath, bodyType, gender) ?? maskPath;
-            }
-            maskPath += "_mask";
+            maskPath = BodyTypeUtils.DefaultMaskPath(texPath);
         }
 
         return MultiColorUtils.GetGraphic<Graphic_Multi>(texPath, shader.Shader, propsMulti.drawSize, propsMulti.color ?? Color.white, propsMulti.colorTwo ?? Color.white, propsMulti.colorThree ?? Color.white, null, maskPath);

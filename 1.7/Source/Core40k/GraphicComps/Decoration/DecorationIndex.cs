@@ -318,6 +318,10 @@ internal static class DecorationIndexStartup
     static DecorationIndexStartup()
     {
         DecorationIndex.Build();
+        foreach (var decoration in DefDatabase<DecorationDef>.AllDefsListForReading)
+        {
+            (decoration as ExtraDecorationDef)?.DetectBodyTypedArt();
+        }
         DecorationIndex.WarnOnDeprecatedTabExtension();
     }
 }
