@@ -33,10 +33,10 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Krafs.Rimworld.Ref must match the game build in RimWorld\Version.txt (1.7.4985 rev1269 → 1.7.4985-unstable);
+    <!-- Krafs.Rimworld.Ref must match the game build in RimWorld\Version.txt (1.7.5041 rev1065 → 1.7.5041);
          Lib.Harmony.Ref must match the Workshop Harmony 1.7 build -->
-    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.4985-unstable" />
-    <PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.3" />
+    <PackageReference Include="Krafs.Rimworld.Ref" Version="1.7.5041" />
+    <PackageReference Include="Lib.Harmony.Ref" Version="3.0.0-rc.11" />
     <PackageReference Include="Krafs.Publicizer" Version="2.3.0">
       <PrivateAssets>all</PrivateAssets>
       <IncludeAssets>runtime; build; native; contentfiles; analyzers</IncludeAssets>
