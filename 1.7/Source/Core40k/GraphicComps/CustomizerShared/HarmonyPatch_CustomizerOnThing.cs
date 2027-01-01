@@ -28,7 +28,7 @@ public class CustomizerOnThing
             {
                 var secondColourChangeFloatMenu = FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("BEWH.Framework.Customization.ArmourDecorationFeature".Translate().CapitalizeFirst(), delegate
                 {
-                    selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Core40kDefOf.BEWH_OpenStylingStationDialogForApparelMultiColor, __instance), JobTag.Misc);
+                    JobDriver_CustomizeAtStation.StartJob(selPawn, Core40kDefOf.BEWH_OpenStylingStationDialogForApparelMultiColor, __instance);
                 }), selPawn, __instance);
                 yield return secondColourChangeFloatMenu;
             }
@@ -41,7 +41,7 @@ public class CustomizerOnThing
             {
                 var changeFloatMenu = FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("BEWH.Framework.Customization.WeaponDecorationFeature".Translate().CapitalizeFirst(), delegate
                 {
-                    selPawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(Core40kDefOf.BEWH_OpenStylingStationDialogForWeaponMultiColor, __instance), JobTag.Misc);
+                    JobDriver_CustomizeAtStation.StartJob(selPawn, Core40kDefOf.BEWH_OpenStylingStationDialogForWeaponMultiColor, __instance);
                 }), selPawn, __instance);
                 yield return changeFloatMenu;
             }

@@ -20,6 +20,20 @@ public abstract class JobDriver_CustomizeAtStation : JobDriver
 
     protected abstract Window MakeDialog();
 
+    //A closed dialog only ends the job on the next tick. While paused the lingering job would
+    //swallow a new order as a duplicate, so end it here first when nothing is left to work off.
+    public static void StartJob(Pawn pawn, JobDef jobDef, Thing station)
+    {
+        if (pawn.jobs.curDriver is JobDriver_CustomizeAtStation driver
+            && (driver.dialog == null || driver.dialog.Closed)
+            && !DecorationWorkUtility.AnyPending(pawn))
+        {
+            pawn.jobs.EndCurrentJob(JobCondition.Succeeded, false);
+        }
+
+        pawn.jobs.TryTakeOrderedJob(JobMaker.MakeJob(jobDef, station), JobTag.Misc);
+    }
+
     public override bool TryMakePreToilReservations(bool errorOnFailed)
     {
         return pawn.Reserve(job.targetA, job, 1, -1, null, errorOnFailed);
