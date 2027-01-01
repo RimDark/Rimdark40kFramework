@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+
+  <!-- Parent for the beam motes of Core40k.Projectile_Laser. drawSize is (beam width, 1). -->
+  <ThingDef Name="BEWH_LaserBeamMoteBase" ParentName="MoteBase" Abstract="True">
+    <thingClass>Core40k.Mote_LaserBeam</thingClass>
+    <altitudeLayer>MoteOverhead</altitudeLayer>
+    <drawOffscreen>true</drawOffscreen>
+    <mote>
+      <fadeInTime>0</fadeInTime>
+      <solidTime>0.05</solidTime>
+      <fadeOutTime>0.17</fadeOutTime>
+      <rotateTowardsTarget>true</rotateTowardsTarget>
+      <scaleToConnectTargets>true</scaleToConnectTargets>
+    </mote>
+  </ThingDef>
+
+</Defs>
