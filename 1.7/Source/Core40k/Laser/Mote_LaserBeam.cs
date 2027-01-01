@@ -133,7 +133,8 @@ public class Mote_LaserBeam : MoteDualAttached
             linearScale.x *= Mathf.Clamp01(Alpha);
         }
 
-        DrawMote(def.altitudeLayer.AltitudeFor());
+        //Just under the other motes of its layer, so a muzzle flash covers the start of the beam.
+        DrawMote(def.altitudeLayer.AltitudeFor() - 0.02f);
     }
 
     public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
